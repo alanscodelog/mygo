@@ -878,6 +878,13 @@ func (w *window) SetAlwaysOnTop(v bool) {
 	// Its child windows follow it to its level (applyLevel).
 	w.applyLevel()
 	if w.onScreen() {
+		if v {
+			// The level is the band, not the place in it: a window already at
+			// its level keeps its place there, so asking to stay on top also
+			// brings it to the front of that level, over the windows raised
+			// above it. orderFront: moves nothing else and takes no focus.
+			send(w.win, "orderFront:", 0)
+		}
 		w.orderChildrenLater()
 	}
 }

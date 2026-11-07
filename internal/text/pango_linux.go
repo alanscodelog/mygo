@@ -492,11 +492,21 @@ func (e *pangoEngine) clearFastCaches() {
 }
 
 // setFontRendering takes the desktop's settings (platform.FontRendering)
-// for the fonts made from now on.
+// for the fonts made from now on. A setting the desktop does not give, as on
+// a desktop with no daemon to give them, leaves what was there: the defaults
+// newPango set. Turning it into cairo's DEFAULT would hand the choice to
+// fontconfig, which puts subpixel antialiasing back on, and glyphs drawn for
+// grayscale come out with their edges split across the colour channels.
 func (e *pangoEngine) setFontRendering(antialias, hinting, subpixels string) {
-	e.antialias = map[string]int32{"none": cairoAntialiasNone, "gray": cairoAntialiasGray, "subpixel": cairoAntialiasSubpixel}[antialias]
-	e.hintStyle = map[string]int32{"none": cairoHintStyleNone, "slight": cairoHintStyleSlight, "medium": cairoHintStyleMedium, "full": cairoHintStyleFull}[hinting]
-	e.subpixels = map[string]int32{"rgb": 1, "bgr": 2, "vrgb": 3, "vbgr": 4}[subpixels]
+	if v, ok := map[string]int32{"none": cairoAntialiasNone, "gray": cairoAntialiasGray, "subpixel": cairoAntialiasSubpixel}[antialias]; ok {
+		e.antialias = v
+	}
+	if v, ok := map[string]int32{"none": cairoHintStyleNone, "slight": cairoHintStyleSlight, "medium": cairoHintStyleMedium, "full": cairoHintStyleFull}[hinting]; ok {
+		e.hintStyle = v
+	}
+	if v, ok := map[string]int32{"rgb": 1, "bgr": 2, "vrgb": 3, "vbgr": 4}[subpixels]; ok {
+		e.subpixels = v
+	}
 	e.applyOptions()
 	e.clearFastCaches()
 	for _, sf := range e.scaled {

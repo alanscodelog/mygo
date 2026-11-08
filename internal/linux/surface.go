@@ -1219,6 +1219,13 @@ func initSurfaceCallbacks() {
 				s.shape() // to the new size
 			}
 			s.send(platform.SurfaceEvent{Kind: platform.SurfaceResize})
+			// GTK paints the area's last frame into the window, stretched to the
+			// area's new allocation, unless the area renders first: the frame the
+			// render signal draws is the size of the framebuffer, which is the new
+			// allocation. Asked for here, the window's next paint renders before it
+			// paints, and what was drawn at the old size is not seen stretched to
+			// the new one.
+			s.queueDraw()
 		}
 	})
 	cbSurfaceScale = purego.NewCallback(func(widget, pspec, data ptr) {
